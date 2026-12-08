@@ -1,0 +1,40 @@
+
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                echo 'Code fetched from GitHub'
+            }
+        }
+
+        stage('Compile') {
+            steps {
+                sh 'javac src/SalaryCalculator.java'
+            }
+        }
+
+        stage('Execute') {
+            steps {
+                sh 'java -cp src SalaryCalculator > output.txt'
+                sh 'cat output.txt'
+            }
+        }
+
+        stage('Verify') {
+            steps {
+                sh "grep -q 'Annual Salary: 600000.0' output.txt"
+                echo 'Salary calculation verified!'
+            }
+        }
+
+        stage('Archive') {
+            steps {
+                archiveArtifacts artifacts: 'src/*.class, output.txt',
+                                 fingerprint: true
+            }
+        }
+    }
+}
